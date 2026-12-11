@@ -1,0 +1,72 @@
+
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Archivos de entorno y secretos
+.env
+.env.*
+!.env.example
+secrets/
+secret/
+application-local.yml
+application-local.yaml
+
+# Certificados digitales y claves privadas
+certificados/
+certificates/
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.key
+*.pem
+
+# CAF y archivos tributarios locales
+caf/
+documentos-dte/
+documentos-generados/
+*.caf
+*.caf.xml
+
+# Logs y temporales
+logs/
+*.log
+*.tmp
+*.bak
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Eclipse / Spring Tool Suite
+.apt_generated/
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# VS Code
+.vscode/
+
+# Gradle (por si se incorpora alguna herramienta auxiliar)
+.gradle/
+build/
+
+# Cobertura de pruebas
+.jacoco/
