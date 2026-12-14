@@ -7,11 +7,24 @@ import java.math.BigDecimal;
  *
  * El precio unitario se expresa en pesos chilenos y, para boletas afectas,
  * se considera IVA incluido. La cantidad admite hasta seis decimales.
+ * La unidad de medida es opcional y admite hasta cuatro caracteres según SII.
  */
 public record LineaBoleta(
         String descripcion,
         BigDecimal cantidad,
         BigDecimal precioUnitario,
-        boolean exenta
+        boolean exenta,
+        String unidadMedida
 ) {
+    /**
+     * Constructor compatible con solicitudes que todavía no informan unidad.
+     */
+    public LineaBoleta(
+            String descripcion,
+            BigDecimal cantidad,
+            BigDecimal precioUnitario,
+            boolean exenta
+    ) {
+        this(descripcion, cantidad, precioUnitario, exenta, null);
+    }
 }
