@@ -7,6 +7,7 @@ public record LineaBoletaCalculada(
         BigDecimal cantidad,
         BigDecimal precioUnitario,
         boolean exenta,
-        BigDecimal montoLinea
+        BigDecimal montoLinea,
+        String unidadMedida
 ) {
 }
