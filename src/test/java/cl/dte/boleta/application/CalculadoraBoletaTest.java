@@ -73,6 +73,89 @@ class CalculadoraBoletaTest {
     }
 
     @Test
+    void setSiiCaso1CalculaDosServiciosAfectos() {
+        ResultadoCalculoBoleta resultado = calculadora.calcular(
+                TipoDocumentoBoleta.AFECTA,
+                List.of(
+                        linea("Cambio de aceite", "1", "19900", false),
+                        linea("Alineacion y balanceo", "1", "9900", false)
+                )
+        );
+
+        assertEquals(new BigDecimal("25042"), resultado.montoNeto());
+        assertEquals(new BigDecimal("4758"), resultado.montoIva());
+        assertEquals(new BigDecimal("0"), resultado.montoExento());
+        assertEquals(new BigDecimal("29800"), resultado.montoTotal());
+    }
+
+    @Test
+    void setSiiCaso2CalculaPapelDeRegalo() {
+        ResultadoCalculoBoleta resultado = calculadora.calcular(
+                TipoDocumentoBoleta.AFECTA,
+                List.of(linea("Papel de regalo", "17", "120", false))
+        );
+
+        assertEquals(new BigDecimal("1714"), resultado.montoNeto());
+        assertEquals(new BigDecimal("326"), resultado.montoIva());
+        assertEquals(new BigDecimal("2040"), resultado.montoTotal());
+    }
+
+    @Test
+    void setSiiCaso3CalculaSandwichYBebida() {
+        ResultadoCalculoBoleta resultado = calculadora.calcular(
+                TipoDocumentoBoleta.AFECTA,
+                List.of(
+                        linea("Sandwic", "2", "1500", false),
+                        linea("Bebida", "2", "550", false)
+                )
+        );
+
+        assertEquals(new BigDecimal("3445"), resultado.montoNeto());
+        assertEquals(new BigDecimal("655"), resultado.montoIva());
+        assertEquals(new BigDecimal("4100"), resultado.montoTotal());
+    }
+
+    @Test
+    void setSiiCaso4SeparaServicioAfectoYExento() {
+        ResultadoCalculoBoleta resultado = calculadora.calcular(
+                TipoDocumentoBoleta.AFECTA,
+                List.of(
+                        linea("item afecto 1", "8", "1590", false),
+                        linea("item exento 2", "2", "1000", true)
+                )
+        );
+
+        assertEquals(new BigDecimal("10689"), resultado.montoNeto());
+        assertEquals(new BigDecimal("2031"), resultado.montoIva());
+        assertEquals(new BigDecimal("2000"), resultado.montoExento());
+        assertEquals(new BigDecimal("14720"), resultado.montoTotal());
+    }
+
+    @Test
+    void setSiiCaso5ConservaUnidadDeMedidaKg() {
+        ResultadoCalculoBoleta resultado = calculadora.calcular(
+                TipoDocumentoBoleta.AFECTA,
+                List.of(linea("Arroz", "5", "700", false, "Kg"))
+        );
+
+        assertEquals(new BigDecimal("2941"), resultado.montoNeto());
+        assertEquals(new BigDecimal("559"), resultado.montoIva());
+        assertEquals(new BigDecimal("3500"), resultado.montoTotal());
+        assertEquals("Kg", resultado.lineas().getFirst().unidadMedida());
+    }
+
+    @Test
+    void rechazaUnidadDeMedidaQueSuperaCuatroCaracteres() {
+        assertThrows(
+                SolicitudBoletaInvalidaException.class,
+                () -> calculadora.calcular(
+                        TipoDocumentoBoleta.AFECTA,
+                        List.of(linea("Producto", "1", "1190", false, "KILOS"))
+                )
+        );
+    }
+
+    @Test
     void rechazaLineaAfectaEnBoletaExenta() {
         assertThrows(
                 SolicitudBoletaInvalidaException.class,
@@ -119,11 +202,22 @@ class CalculadoraBoletaTest {
             String precioUnitario,
             boolean exenta
     ) {
+        return linea(descripcion, cantidad, precioUnitario, exenta, null);
+    }
+
+    private LineaBoleta linea(
+            String descripcion,
+            String cantidad,
+            String precioUnitario,
+            boolean exenta,
+            String unidadMedida
+    ) {
         return new LineaBoleta(
                 descripcion,
                 new BigDecimal(cantidad),
                 new BigDecimal(precioUnitario),
-                exenta
+                exenta,
+                unidadMedida
         );
     }
 }
