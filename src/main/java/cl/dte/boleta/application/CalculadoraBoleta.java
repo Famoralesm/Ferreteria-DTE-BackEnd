@@ -27,6 +27,7 @@ public class CalculadoraBoleta {
     private static final int ESCALA_CANTIDAD_MAXIMA = 6;
     private static final int MAXIMO_LINEAS = 1_000;
     private static final int LARGO_MAXIMO_DESCRIPCION = 80;
+    private static final int LARGO_MAXIMO_UNIDAD_MEDIDA = 4;
 
     public ResultadoCalculoBoleta calcular(
             TipoDocumentoBoleta tipoDocumento,
@@ -62,7 +63,8 @@ public class CalculadoraBoleta {
                     linea.cantidad(),
                     linea.precioUnitario(),
                     linea.exenta(),
-                    montoLinea
+                    montoLinea,
+                    normalizarUnidadMedida(linea.unidadMedida())
             ));
         }
 
@@ -134,10 +136,22 @@ public class CalculadoraBoleta {
                     "El precio unitario debe expresarse en pesos enteros."
             );
         }
+        if (linea.unidadMedida() != null
+                && linea.unidadMedida().trim().length() > LARGO_MAXIMO_UNIDAD_MEDIDA) {
+            throw new SolicitudBoletaInvalidaException(
+                    "La unidad de medida no puede superar los cuatro caracteres."
+            );
+        }
         if (tipoDocumento == TipoDocumentoBoleta.EXENTA && !linea.exenta()) {
             throw new SolicitudBoletaInvalidaException(
                     "La boleta tipo 41 solo puede contener líneas exentas o no afectas."
             );
         }
+    }
+
+    private String normalizarUnidadMedida(String unidadMedida) {
+        return unidadMedida == null || unidadMedida.isBlank()
+                ? null
+                : unidadMedida.trim();
     }
 }
